@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                    String                 @id @default(uuid())
+  name                  String
+  email                 String                 @unique
+  password              String?
+  profileImage          String?
+  targetRole            String?
+  provider              String                 @default("LOCAL")
+  googleId              String?                @unique
+  role                  String                 @default("USER")
+  isVerified            Boolean                @default(false)
+  resetPasswordToken    String?
+  resetPasswordExpires  DateTime?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+
+  resumeAnalyses        ResumeAnalysis[]
+  githubAnalyses        GithubAnalysis[]
+  roadmaps              Roadmap[]
+  projectRecommendations ProjectRecommendation[]
+  interviewReports      InterviewReport[]
+}
+
+model ResumeAnalysis {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  score        Int
+  feedback     String
+  parsedSkills String[]
+  createdAt    DateTime @default(now())
+}
+
+model GithubAnalysis {
+  id               String   @id @default(uuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  githubUsername   String
+  topLanguages     String[]
+  codeQualityScore Int
+  feedback         String
+  createdAt        DateTime @default(now())
+}
+
+model Roadmap {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetRole  String
+  timeline    Json
+  status      String   @default("IN_PROGRESS")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ProjectRecommendation {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  difficulty  String
+  techStack   String[]
+  createdAt   DateTime @default(now())
+}
+
+model InterviewReport {
+  id               String   @id @default(uuid())
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  overallScore     Int
+  feedbackSummary  String
+  detailedFeedback Json
+  createdAt        DateTime @default(now())
+}
