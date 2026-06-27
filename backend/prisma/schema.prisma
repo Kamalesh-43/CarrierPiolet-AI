@@ -1,9 +1,11 @@
 generator client {
   provider = "prisma-client-js"
+  engineType = "library"
 }
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -22,21 +24,46 @@ model User {
   createdAt             DateTime               @default(now())
   updatedAt             DateTime               @updatedAt
 
+  resumes               Resume[]
   resumeAnalyses        ResumeAnalysis[]
   githubAnalyses        GithubAnalysis[]
   roadmaps              Roadmap[]
   projectRecommendations ProjectRecommendation[]
   interviewReports      InterviewReport[]
+  skillGaps             SkillGap[]
+}
+
+model Resume {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName   String
+  filePath   String
+  fileType   String
+  uploadedAt DateTime @default(now())
+
+  analysis   ResumeAnalysis?
 }
 
 model ResumeAnalysis {
-  id           String   @id @default(uuid())
-  userId       String
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  score        Int
-  feedback     String
-  parsedSkills String[]
-  createdAt    DateTime @default(now())
+  id              String   @id @default(uuid())
+  resumeId        String   @unique
+  resume          Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String?
+  email           String?
+  phone           String?
+  skills          String[]
+  education       Json[]
+  projects        Json[]
+  certifications  Json[]
+  experience      Json[]
+  technicalSkills String[]
+  softSkills      String[]
+  languages       String[]
+  resumeScore     Int
+  createdAt       DateTime @default(now())
 }
 
 model GithubAnalysis {
@@ -44,9 +71,16 @@ model GithubAnalysis {
   userId           String
   user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   githubUsername   String
-  topLanguages     String[]
-  codeQualityScore Int
-  feedback         String
+  profileUrl       String?
+  avatar           String?
+  followers        Int      @default(0)
+  following        Int      @default(0)
+  publicRepos      Int      @default(0)
+  languages        Json?
+  stars            Int      @default(0)
+  forks            Int      @default(0)
+  githubScore      Int
+  feedback         Json?
   createdAt        DateTime @default(now())
 }
 
@@ -80,4 +114,21 @@ model InterviewReport {
   feedbackSummary  String
   detailedFeedback Json
   createdAt        DateTime @default(now())
+}
+
+model SkillGap {
+  id                        String   @id @default(uuid())
+  userId                    String
+  user                      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetRole                String
+  resumeSkills              String[]
+  githubSkills              String[]
+  missingSkills             String[]
+  recommendedSkills         String[]
+  recommendedCertifications String[]
+  recommendedProjects       String[]
+  careerReadiness           Int
+  estimatedDuration         String
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
 }

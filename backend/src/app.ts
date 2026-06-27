@@ -9,8 +9,10 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import authRoutes from './routes/auth.routes';
+import passport from './config/passport';
 
 const app: Express = express();
+app.use(passport.initialize());
 
 app.use(helmet());
 app.use(cors());
@@ -36,6 +38,13 @@ app.get('/api/health', (req: Request, res: Response) => {
 });
 
 app.use('/api/auth', authRoutes);
+
+import resumeRoutes from './routes/resume.routes';
+import githubRoutes from './routes/github.routes';
+import skillGapRoutes from './routes/skillGap.routes';
+app.use('/api/resume', resumeRoutes);
+app.use('/api/github', githubRoutes);
+app.use('/api/skill-gap', skillGapRoutes);
 
 // 404 Handler
 app.use(notFoundHandler);

@@ -9,7 +9,8 @@ export const validate = (schema: AnyZodObject) => {
       next();
     } catch (error) {
       if (error instanceof ZodError) {
-        const errors = error.errors.map((e) => ({
+        const issues = error.errors || error.issues || [];
+        const errors = issues.map((e) => ({
           field: e.path.join('.'),
           message: e.message,
         }));
