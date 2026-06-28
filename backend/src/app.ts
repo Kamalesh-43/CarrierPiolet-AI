@@ -43,10 +43,12 @@ import resumeRoutes from './routes/resume.routes';
 import githubRoutes from './routes/github.routes';
 import skillGapRoutes from './routes/skillGap.routes';
 import roadmapRoutes from './routes/roadmap.routes';
+import projectRoutes from './routes/project.routes';
 app.use('/api/resume', resumeRoutes);
 app.use('/api/github', githubRoutes);
 app.use('/api/skill-gap', skillGapRoutes);
 app.use('/api/roadmap', roadmapRoutes);
+app.use('/api/projects', projectRoutes);
 
 // 404 Handler
 app.use(notFoundHandler);

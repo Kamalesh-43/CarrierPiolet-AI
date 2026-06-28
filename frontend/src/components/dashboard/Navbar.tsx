@@ -59,14 +59,11 @@ export function Navbar() {
         </Button>
 
         <DropdownMenu>
-          {/* @ts-expect-error Type issue with Radix UI asChild */}
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-              <Avatar className="h-8 w-8">
-                <AvatarImage src="" alt={user?.name || 'User'} />
-                <AvatarFallback>{initials}</AvatarFallback>
-              </Avatar>
-            </Button>
+          <DropdownMenuTrigger className="relative h-8 w-8 rounded-full outline-none hover:opacity-80 transition-opacity">
+            <Avatar className="h-8 w-8">
+              <AvatarImage src="" alt={user?.name || 'User'} />
+              <AvatarFallback>{initials}</AvatarFallback>
+            </Avatar>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-56" align="end">
             <DropdownMenuLabel className="font-normal">
