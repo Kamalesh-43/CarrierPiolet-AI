@@ -74,7 +74,7 @@ export const deleteGithubAnalysis = async (req: AuthRequest, res: Response, next
       return;
     }
 
-    const { id } = req.params;
+    const id = req.params.id as string;
     await deleteGithubAnalysisService(userId, id);
 
     res.status(200).json(createResponse(true, 'GitHub analysis deleted successfully'));

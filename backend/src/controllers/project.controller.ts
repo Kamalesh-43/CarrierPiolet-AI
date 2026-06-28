@@ -49,7 +49,7 @@ export const getProjects = async (req: AuthenticatedRequest, res: Response): Pro
 export const getProjectById = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
-    const { id } = req.params;
+    const id = req.params.id as string;
 
     if (!userId) {
       res.status(401).json(createResponse(false, 'Unauthorized'));
@@ -72,7 +72,7 @@ export const getProjectById = async (req: AuthenticatedRequest, res: Response): 
 export const deleteProject = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
-    const { id } = req.params;
+    const id = req.params.id as string;
 
     if (!userId) {
       res.status(401).json(createResponse(false, 'Unauthorized'));
@@ -90,7 +90,7 @@ export const deleteProject = async (req: AuthenticatedRequest, res: Response): P
 export const updateProjectStatus = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
   try {
     const userId = req.user?.id;
-    const { id } = req.params;
+    const id = req.params.id as string;
     const { status } = req.body;
 
     if (!userId) {
