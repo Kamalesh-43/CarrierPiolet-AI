@@ -85,14 +85,19 @@ model GithubAnalysis {
 }
 
 model Roadmap {
-  id          String   @id @default(uuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  targetRole  String
-  timeline    Json
-  status      String   @default("IN_PROGRESS")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                    String   @id @default(uuid())
+  userId                String
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetRole            String
+  durationWeeks         Int
+  weeklyPlan            Json
+  dailyTasks            Json
+  recommendedResources  Json
+  recommendedProjects   Json
+  progress              Int      @default(0)
+  status                String   @default("IN_PROGRESS")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 }
 
 model ProjectRecommendation {
