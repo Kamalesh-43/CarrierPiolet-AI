@@ -31,6 +31,11 @@ model User {
   projectRecommendations ProjectRecommendation[]
   interviewReports      InterviewReport[]
   skillGaps             SkillGap[]
+  jobRecommendations    JobRecommendation[]
+  savedJobs             SavedJob[]
+  interviewSessions     InterviewSession[]
+  jobReadiness          JobReadiness[]
+  chatSessions          ChatSession[]
 }
 
 model Resume {
@@ -144,4 +149,104 @@ model SkillGap {
   estimatedDuration         String
   createdAt                 DateTime @default(now())
   updatedAt                 DateTime @updatedAt
+}
+
+model JobRecommendation {
+  id              String     @id @default(uuid())
+  userId          String
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company         String
+  title           String
+  location        String
+  workMode        String     
+  salary          String
+  matchPercentage Int
+  requiredSkills  String[]
+  missingSkills   String[]
+  applicationUrl  String
+  source          String     
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  savedJobs       SavedJob[]
+}
+
+model SavedJob {
+  id                  String            @id @default(uuid())
+  userId              String
+  user                User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobRecommendationId String
+  job                 JobRecommendation @relation(fields: [jobRecommendationId], references: [id], onDelete: Cascade)
+  savedAt             DateTime          @default(now())
+
+  @@unique([userId, jobRecommendationId])
+}
+
+model InterviewSession {
+  id            String              @id @default(uuid())
+  userId        String
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetRole    String
+  interviewType String
+  difficulty    String
+  startedAt     DateTime            @default(now())
+  endedAt       DateTime?
+  duration      Int?
+  overallScore  Int?
+  createdAt     DateTime            @default(now())
+
+  questions     InterviewQuestion[]
+}
+
+model InterviewQuestion {
+  id          String           @id @default(uuid())
+  sessionId   String
+  session     InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  question    String
+  answer      String?
+  score       Int?
+  feedback    String?
+  category    String
+
+  createdAt   DateTime         @default(now())
+}
+
+model JobReadiness {
+  id                 String   @id @default(uuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  overallScore       Int
+  resumeScore        Int
+  githubScore        Int
+  skillGapScore      Int
+  roadmapScore       Int
+  projectScore       Int
+  interviewScore     Int
+  certificationScore Int
+  readinessLevel     String
+  strengths          String[]
+  weaknesses         String[]
+  recommendations    String[]
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model ChatSession {
+  id        String        @id @default(uuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String        @default("New Chat")
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  messages  ChatMessage[]
+}
+
+model ChatMessage {
+  id        String      @id @default(uuid())
+  sessionId String
+  session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sender    String      // "USER" or "AI"
+  message   String
+  timestamp DateTime    @default(now())
 }

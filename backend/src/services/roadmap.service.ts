@@ -79,7 +79,7 @@ export class RoadmapService {
         };
       } else {
         // 2. Call Gemini
-        const model = genAI!.getGenerativeModel({ model: 'gemini-2.5-flash' });
+        const model = genAI!.getGenerativeModel({ model: 'gemini-2.5-flash-lite' });
         const prompt = generateRoadmapPrompt(
           targetRole,
           currentSkills,
