@@ -26,7 +26,7 @@ export const getHistory = async (req: Request, res: Response, next: NextFunction
 export const getSession = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const userId = (req as any).user.id;
-    const { id } = req.params;
+    const id = req.params.id as string;
     const session = await chatService.getSession(userId, id);
     if (!session) {
       res.status(404).json(createResponse(false, 'Session not found'));

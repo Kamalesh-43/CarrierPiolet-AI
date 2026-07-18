@@ -8,7 +8,7 @@ import {
 import { createResponse } from '../utils/response.util';
 
 interface AuthRequest extends Request {
-  user?: { id: string };
+  user?: any;
 }
 
 export const analyzeGithub = async (req: AuthRequest, res: Response, next: NextFunction) => {

@@ -29,7 +29,7 @@ const getGeminiModel = () => {
     throw new Error('GEMINI_API_KEY is missing');
   }
   const genAI = new GoogleGenerativeAI(apiKey);
-  return genAI.getGenerativeModel({ model: 'gemini-2.5-flash-lite' });
+  return genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
 };
 
 const parseJSON = <T>(text: string): T => {

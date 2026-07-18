@@ -1,4 +1,3 @@
-import { prisma } from '../server'; // Actually let's just import from '@prisma/client' and instantiate, or use the existing prisma instance if there is one. 
 // Assuming there is a Prisma client exported from somewhere. Let's create our own instance if not sure, but usually it's in src/server.ts or src/app.ts.
 // I will just use `new PrismaClient()` here for safety.
 import { PrismaClient } from '@prisma/client';
@@ -26,8 +25,9 @@ export const uploadAndProcessResume = async (
   try {
     parsedData = await parseResume(file.path, file.mimetype);
   } catch (error) {
+    console.error("Parse resume error:", error);
     // If parsing fails, we might want to delete the file or mark it as failed
-    throw new Error('Failed to parse resume');
+    throw new Error('Failed to parse resume: ' + (error as any).message);
   }
 
   // Save analysis record

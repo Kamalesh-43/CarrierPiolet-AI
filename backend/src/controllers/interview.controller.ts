@@ -22,6 +22,7 @@ export const startInterview = async (req: AuthRequest, res: Response) => {
     const result = await interviewService.startInterview(userId, targetRole, interviewType, difficulty);
     res.status(200).json(createResponse(true, 'Interview started', result));
   } catch (error: any) {
+    console.error('Start Interview Error:', error);
     res.status(500).json(createResponse(false, error.message));
   }
 };

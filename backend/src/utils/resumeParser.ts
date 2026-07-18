@@ -1,5 +1,5 @@
 import fs from 'fs';
-import pdfParse from 'pdf-parse';
+const pdfParse = require('pdf-parse');
 import mammoth from 'mammoth';
 
 interface ParsedResume {
@@ -48,9 +48,17 @@ const extractInformation = (text: string): ParsedResume => {
   const commonSoftSkills = ['Leadership', 'Communication', 'Teamwork', 'Problem Solving', 'Time Management'];
   const commonLanguages = ['English', 'Spanish', 'French', 'German', 'Mandarin', 'Hindi'];
   
-  const foundTechSkills = commonTechSkills.filter(skill => new RegExp(`\\b${skill}\\b`, 'i').test(text));
-  const foundSoftSkills = commonSoftSkills.filter(skill => new RegExp(`\\b${skill}\\b`, 'i').test(text));
-  const foundLanguages = commonLanguages.filter(skill => new RegExp(`\\b${skill}\\b`, 'i').test(text));
+  const escapeRegExp = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const getSkillRegex = (skill: string) => {
+    const escaped = escapeRegExp(skill);
+    const startBoundary = /^\w/.test(skill) ? '\\b' : '';
+    const endBoundary = /\w$/.test(skill) ? '\\b' : '';
+    return new RegExp(`${startBoundary}${escaped}${endBoundary}`, 'i');
+  };
+
+  const foundTechSkills = commonTechSkills.filter(skill => getSkillRegex(skill).test(text));
+  const foundSoftSkills = commonSoftSkills.filter(skill => getSkillRegex(skill).test(text));
+  const foundLanguages = commonLanguages.filter(skill => getSkillRegex(skill).test(text));
 
   // Determine score
   let score = 0;

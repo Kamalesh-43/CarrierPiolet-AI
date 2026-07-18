@@ -48,6 +48,15 @@ import jobRoutes from './routes/job.routes';
 import interviewRoutes from './routes/interview.routes';
 import jobReadinessRoutes from './routes/jobReadiness.routes';
 import chatRoutes from './routes/chat.routes';
+import adminRoutes from './routes/admin.routes';
+import portfolioRoutes from './routes/portfolio.routes';
+import resumeBuilderRoutes from './routes/resumeBuilder.routes';
+import notificationRoutes from './routes/notification.routes';
+import emailRoutes from './routes/email.routes';
+import reportRoutes from './routes/report.routes';
+import learningRoutes from './routes/learning.routes';
+import settingsRoutes from './routes/settings.routes';
+
 app.use('/api/resume', resumeRoutes);
 app.use('/api/github', githubRoutes);
 app.use('/api/skill-gap', skillGapRoutes);
@@ -57,6 +66,14 @@ app.use('/api/jobs', jobRoutes);
 app.use('/api/interview', interviewRoutes);
 app.use('/api/job-readiness', jobReadinessRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/portfolio', portfolioRoutes);
+app.use('/api/resume-builder', resumeBuilderRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/email', emailRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/learning', learningRoutes);
+app.use('/api/settings', settingsRoutes);
 
 // Error Handling Middleware
 app.use(notFoundHandler);

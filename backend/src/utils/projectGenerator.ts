@@ -29,24 +29,29 @@ export const generateProjectRecommendations = async (
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash-lite' });
+  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
   const prompt = generateProjectRecommendationsPrompt(targetRole, currentSkills, missingSkills, experienceLevel);
 
-  try {
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    let text = response.text();
-    
-    // Extract JSON block if it's wrapped in markdown or has text around it
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-      text = jsonMatch[0];
+  let retries = 3;
+  while (retries > 0) {
+    try {
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      let text = response.text();
+      
+      const jsonMatch = text.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        text = jsonMatch[0];
+      }
+      
+      const parsedData = JSON.parse(text) as ProjectRecommendationsResult;
+      return parsedData;
+    } catch (error: any) {
+      console.error(`Error generating AI Project Recommendations (Retries left: ${retries - 1}):`, error.message);
+      retries--;
+      if (retries === 0) throw new Error('Failed to generate project recommendations with AI');
+      await new Promise(res => setTimeout(res, 2000));
     }
-    
-    const parsedData = JSON.parse(text) as ProjectRecommendationsResult;
-    return parsedData;
-  } catch (error) {
-    console.error('Error generating AI Project Recommendations:', error);
-    throw new Error('Failed to generate project recommendations with AI');
   }
+  throw new Error('Failed to generate project recommendations with AI');
 };

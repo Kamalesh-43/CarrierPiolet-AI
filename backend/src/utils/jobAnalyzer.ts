@@ -24,7 +24,7 @@ export const analyzeJobMatch = async (
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash-lite' });
+  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
   const prompt = generateJobAnalysisPrompt(
     jobTitle,
     company,
@@ -35,18 +35,23 @@ export const analyzeJobMatch = async (
     targetRole
   );
 
-  try {
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    let text = response.text();
-    
-    // Clean markdown if Gemini still returned it despite instructions
-    text = text.replace(/```json/gi, '').replace(/```/g, '').trim();
-    
-    const parsedData = JSON.parse(text) as JobAnalysisResult;
-    return parsedData;
-  } catch (error) {
-    console.error('Error generating AI Job Match Analysis:', error);
-    throw new Error('Failed to analyze job match with AI');
+  let retries = 3;
+  while (retries > 0) {
+    try {
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      let text = response.text();
+      
+      text = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+      
+      const parsedData = JSON.parse(text) as JobAnalysisResult;
+      return parsedData;
+    } catch (error: any) {
+      console.error(`Error generating AI Job Match Analysis (Retries left: ${retries - 1}):`, error.message);
+      retries--;
+      if (retries === 0) throw new Error('Failed to analyze job match with AI');
+      await new Promise(res => setTimeout(res, 2000));
+    }
   }
+  throw new Error('Failed to analyze job match with AI');
 };

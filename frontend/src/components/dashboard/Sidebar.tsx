@@ -15,7 +15,11 @@ import {
   Bot,
   User,
   Settings,
-  LogOut
+  LogOut,
+  MonitorSmartphone,
+  Newspaper,
+  Bell,
+  GraduationCap
 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 
@@ -29,7 +33,10 @@ const navItems = [
   { name: 'Internships', href: '/dashboard/internships', icon: Search },
   { name: 'Mock Interview', href: '/dashboard/mock-interview', icon: MessageSquare },
   { name: 'AI Mentor', href: '/dashboard/career-mentor', icon: Bot },
-  { name: 'Job Readiness', href: '/dashboard/job-readiness', icon: Target },
+  { name: 'Portfolio Builder', href: '/dashboard/portfolio', icon: MonitorSmartphone },
+  { name: 'Resume Builder', href: '/dashboard/resume-builder', icon: Newspaper },
+  { name: 'Learning Center', href: '/dashboard/learning', icon: GraduationCap },
+  { name: 'Notifications', href: '/dashboard/notifications', icon: Bell },
 ];
 
 const bottomNavItems = [

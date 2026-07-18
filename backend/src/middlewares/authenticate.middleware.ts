@@ -2,6 +2,10 @@ import { Request, Response, NextFunction } from 'express';
 import { verifyToken } from '../utils/jwt.util';
 import { createResponse } from '../utils/response.util';
 
+export interface AuthRequest extends Request {
+  user?: any;
+}
+
 export const authenticate = (req: Request, res: Response, next: NextFunction): void => {
   try {
     const authHeader = req.headers.authorization;

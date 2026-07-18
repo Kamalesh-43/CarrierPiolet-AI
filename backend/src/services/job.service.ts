@@ -94,9 +94,8 @@ export class JobService {
 
     const recommendations = [];
 
-    // Analyze top 3 matches from mock jobs
-    // In real app, first filter jobs by targetRole/skills using simple DB query, then AI rank the top 10.
-    for (const job of MOCK_JOBS.slice(0, 3)) {
+    // Analyze top 3 matches from mock jobs concurrently to avoid 30s timeout
+    const analysisPromises = MOCK_JOBS.slice(0, 3).map(async (job) => {
       try {
         const aiAnalysis = await analyzeJobMatch(
           job.title,
@@ -124,15 +123,21 @@ export class JobService {
           }
         });
         
-        recommendations.push({
+        return {
             ...newRec,
             explanation: aiAnalysis.explanation,
             interviewDifficulty: aiAnalysis.interviewDifficulty,
             prepTopics: aiAnalysis.prepTopics
-        });
+        };
       } catch (err) {
         console.error('Error analyzing job:', err);
+        return null;
       }
+    });
+
+    const results = await Promise.all(analysisPromises);
+    for (const res of results) {
+      if (res) recommendations.push(res);
     }
 
     // Sort by match percentage

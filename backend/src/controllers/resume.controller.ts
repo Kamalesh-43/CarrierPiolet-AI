@@ -9,7 +9,7 @@ import { createResponse } from '../utils/response.util';
 
 // We assume `req.user` is populated by auth middleware
 interface AuthRequest extends Request {
-  user?: { id: string };
+  user?: any;
 }
 
 export const uploadResume = async (req: AuthRequest, res: Response, next: NextFunction) => {

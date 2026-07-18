@@ -17,6 +17,14 @@ export default function GithubInput({ onAnalyzeSuccess }: { onAnalyzeSuccess: (d
     setLoading(true);
     setError(null);
 
+    // Extract username if user pastes a full URL (e.g., https://github.com/username)
+    let cleanUsername = username.trim();
+    if (cleanUsername.includes('github.com/')) {
+      cleanUsername = cleanUsername.split('github.com/')[1].split('/')[0];
+    }
+    // Also remove any leading '@' if they typed it
+    cleanUsername = cleanUsername.replace(/^@/, '');
+
     try {
       const response = await fetch('http://localhost:5000/api/github/analyze', {
         method: 'POST',
@@ -24,7 +32,7 @@ export default function GithubInput({ onAnalyzeSuccess }: { onAnalyzeSuccess: (d
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify({ username: username.trim() }),
+        body: JSON.stringify({ username: cleanUsername }),
       });
 
       const data = await response.json();

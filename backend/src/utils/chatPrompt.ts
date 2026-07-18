@@ -12,7 +12,7 @@ export const generateChatResponse = async (
 
   const genAI = new GoogleGenerativeAI(apiKey);
   // Using flash-lite to avoid rate limit issues
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash-lite' });
+  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
 
   const systemInstruction = `You are a Senior AI Career Mentor acting as a personal guide for the user.
 Use the following user data to provide highly personalized, accurate, and actionable advice.
