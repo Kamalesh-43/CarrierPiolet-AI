@@ -125,7 +125,11 @@ Verification URL: `GET /api/health`
 4. Set Environment Variables in Render Dashboard (`DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `CORS_ORIGIN`, `FRONTEND_URL`, `NODE_ENV=production`).
 
 ### Cloudflare Deployment (Frontend Pages)
-1. Connect repository to **Cloudflare Pages** pointing to `/frontend`.
-2. Build Command: `npx @cloudflare/next-on-pages` or `npm run build`
-3. Output Directory: `.next`
-4. Set Environment Variable `NEXT_PUBLIC_API_URL=https://your-render-app.onrender.com/api`.
+Because this repository is structured as a monorepo (`/frontend` and `/backend`), configure Cloudflare Pages build settings as follows:
+
+1. Connect repository to **Cloudflare Pages**.
+2. **Root Directory**: `frontend` *(Important: Cloudflare must build inside the `frontend` subfolder)*
+3. **Framework Preset**: `Next.js`
+4. **Build Command**: `npm run build`
+5. **Build Output Directory**: `.next` (or default for Next.js preset)
+6. **Environment Variables**: Add `NEXT_PUBLIC_API_URL=https://your-render-app.onrender.com/api` under Project Settings -> Environment variables.
