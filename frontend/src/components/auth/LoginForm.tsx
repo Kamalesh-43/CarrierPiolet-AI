@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { getApiBaseUrl } from '@/lib/axios';
 
 const formSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -105,7 +106,7 @@ export function LoginForm() {
             variant="outline" 
             type="button" 
             className="w-full"
-            onClick={() => window.location.href = 'http://localhost:5000/api/auth/google'}
+            onClick={() => window.location.href = `${getApiBaseUrl()}/auth/google`}
           >
             <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
               <path

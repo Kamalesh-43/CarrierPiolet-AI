@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { Search, BookMarked, PlayCircle, Loader2, BookOpen } from 'lucide-react';
+import api from '@/lib/axios';
 
 const CATEGORIES = ['All', 'Frontend', 'Backend', 'AI', 'Data Science', 'Cloud', 'Cybersecurity', 'DevOps', 'Mobile Development'];
 
@@ -24,14 +25,13 @@ export default function LearningCenter() {
   const fetchCourses = async (search = '') => {
     setLoading(true);
     try {
-      const url = new URL('http://localhost:5000/api/learning/courses');
-      if (search) url.searchParams.append('search', search);
-      if (selectedCategory !== 'All') url.searchParams.append('category', selectedCategory);
+      const params: any = {};
+      if (search) params.search = search;
+      if (selectedCategory !== 'All') params.category = selectedCategory;
       
-      const res = await fetch(url.toString());
-      const data = await res.json();
-      if (data.success) {
-        setCourses(data.data);
+      const res = await api.get('/learning/courses', { params });
+      if (res.data?.success) {
+        setCourses(res.data.data);
       }
     } catch (error) {
       console.error('Failed to fetch courses:', error);
@@ -42,12 +42,9 @@ export default function LearningCenter() {
 
   const fetchMyProgress = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/learning/progress', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      const data = await res.json();
-      if (data.success) {
-        setMyProgress(data.data);
+      const res = await api.get('/learning/progress');
+      if (res.data?.success) {
+        setMyProgress(res.data.data);
       }
     } catch (error) {
       console.error('Failed to fetch progress', error);
@@ -62,14 +59,7 @@ export default function LearningCenter() {
   const toggleBookmark = async (courseId: string) => {
     if (!token) return;
     try {
-      await fetch('http://localhost:5000/api/learning/bookmark', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({ courseId })
-      });
+      await api.post('/learning/bookmark', { courseId });
       fetchMyProgress();
     } catch (error) {
       console.error(error);
@@ -79,14 +69,7 @@ export default function LearningCenter() {
   const updateStatus = async (courseId: string, status: string, progressPercent: number) => {
     if (!token) return;
     try {
-      await fetch('http://localhost:5000/api/learning/progress', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({ courseId, status, progressPercent })
-      });
+      await api.post('/learning/progress', { courseId, status, progressPercent });
       fetchMyProgress();
     } catch (error) {
       console.error(error);

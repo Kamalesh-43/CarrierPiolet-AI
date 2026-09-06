@@ -1,18 +1,11 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { getGeminiModelWithFallback } from './aiModel';
 
 export const generateChatResponse = async (
   message: string,
   history: any[],
   context: string
 ): Promise<string> => {
-  const apiKey = process.env.GEMINI_API_KEY || '';
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is missing from environment variables');
-  }
-
-  const genAI = new GoogleGenerativeAI(apiKey);
-  // Using flash-lite to avoid rate limit issues
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+  const model = getGeminiModelWithFallback();
 
   const systemInstruction = `You are a Senior AI Career Mentor acting as a personal guide for the user.
 Use the following user data to provide highly personalized, accurate, and actionable advice.

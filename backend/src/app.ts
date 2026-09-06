@@ -1,44 +1,16 @@
 import express, { Express, Request, Response } from 'express';
 import cors from 'cors';
-import { errorHandler } from './middlewares/error.middleware';
-import { notFoundHandler } from './middlewares/notFound.middleware';
-import { createResponse } from './utils/response.util';
-import { config } from './config/env';
-
 import helmet from 'helmet';
+import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
-import authRoutes from './routes/auth.routes';
 import passport from './config/passport';
+import prisma from './config/database';
+import { config } from './config/env';
+import { errorHandler } from './middlewares/error.middleware';
+import { notFoundHandler } from './middlewares/notFound.middleware';
 
-const app: Express = express();
-app.use(passport.initialize());
-
-app.use(helmet());
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
-
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  message: 'Too many requests, please try again later.',
-});
-app.use(limiter);
-
-// Health check endpoint
-app.get('/api/health', (req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    message: 'CareerPilot API is running',
-    timestamp: new Date().toISOString(),
-    environment: config.env,
-  });
-});
-
-app.use('/api/auth', authRoutes);
-
+import authRoutes from './routes/auth.routes';
 import resumeRoutes from './routes/resume.routes';
 import githubRoutes from './routes/github.routes';
 import skillGapRoutes from './routes/skillGap.routes';
@@ -57,6 +29,82 @@ import reportRoutes from './routes/report.routes';
 import learningRoutes from './routes/learning.routes';
 import settingsRoutes from './routes/settings.routes';
 
+const app: Express = express();
+
+app.use(passport.initialize());
+
+// Production Security Headers
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' }
+}));
+
+// Compression middleware
+app.use(compression());
+
+// CORS Configuration
+const allowedOrigins = [
+  config.corsOrigin,
+  config.frontendUrl,
+  'http://localhost:3000'
+].filter(Boolean);
+
+app.use(cors({
+  origin: (origin, callback) => {
+    // Allow requests with no origin (mobile apps, curl, postman)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin) || config.env === 'development') {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS policy restricts access from origin: ${origin}`));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+}));
+
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(cookieParser());
+
+// Serve uploaded files statically if stored locally
+app.use('/uploads', express.static('uploads'));
+
+// Rate Limiting
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 200,
+  message: 'Too many requests, please try again later.',
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+app.use('/api/', limiter);
+
+// Health Check Endpoint with Database Connectivity Verification
+app.get('/api/health', async (req: Request, res: Response) => {
+  try {
+    // Verify database connection
+    await prisma.$queryRaw`SELECT 1`;
+    return res.status(200).json({
+      status: 'ok',
+      service: 'CareerPilot API',
+      environment: config.env,
+      database: 'connected',
+      timestamp: new Date().toISOString()
+    });
+  } catch (error: any) {
+    console.error('Healthcheck DB error:', error.message);
+    return res.status(503).json({
+      status: 'error',
+      service: 'CareerPilot API',
+      environment: config.env,
+      database: 'disconnected',
+      error: config.env === 'development' ? error.message : 'Database ping failed'
+    });
+  }
+});
+
+// API Routes
+app.use('/api/auth', authRoutes);
 app.use('/api/resume', resumeRoutes);
 app.use('/api/github', githubRoutes);
 app.use('/api/skill-gap', skillGapRoutes);
@@ -77,8 +125,6 @@ app.use('/api/settings', settingsRoutes);
 
 // Error Handling Middleware
 app.use(notFoundHandler);
-
-// Global Error Handler
 app.use(errorHandler);
 
 export default app;

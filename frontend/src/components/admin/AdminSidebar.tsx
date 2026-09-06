@@ -24,6 +24,7 @@ const navItems = [
   { name: 'Prompts', href: '/admin/prompts', icon: MessageSquare },
   { name: 'Notifications', href: '/admin/notifications', icon: Bell },
   { name: 'Audit Logs', href: '/admin/audit-logs', icon: Shield },
+  { name: 'Settings', href: '/dashboard/settings', icon: Settings },
 ];
 
 export function AdminSidebar() {

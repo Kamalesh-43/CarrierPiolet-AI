@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { getGeminiModelWithFallback } from './aiModel';
 import { 
   generateQuestionPrompt, 
   generateEvaluationPrompt,
@@ -24,12 +24,7 @@ export interface InterviewReportData {
 }
 
 const getGeminiModel = () => {
-  const apiKey = process.env.GEMINI_API_KEY || '';
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is missing');
-  }
-  const genAI = new GoogleGenerativeAI(apiKey);
-  return genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+  return getGeminiModelWithFallback();
 };
 
 const parseJSON = <T>(text: string): T => {

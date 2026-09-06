@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { GitBranch, Loader2, Search } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
+import api from '@/lib/axios';
 
 export default function GithubInput({ onAnalyzeSuccess }: { onAnalyzeSuccess: (data: any) => void }) {
   const [username, setUsername] = useState('');
@@ -17,33 +18,22 @@ export default function GithubInput({ onAnalyzeSuccess }: { onAnalyzeSuccess: (d
     setLoading(true);
     setError(null);
 
-    // Extract username if user pastes a full URL (e.g., https://github.com/username)
     let cleanUsername = username.trim();
     if (cleanUsername.includes('github.com/')) {
       cleanUsername = cleanUsername.split('github.com/')[1].split('/')[0];
     }
-    // Also remove any leading '@' if they typed it
     cleanUsername = cleanUsername.replace(/^@/, '');
 
     try {
-      const response = await fetch('http://localhost:5000/api/github/analyze', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify({ username: cleanUsername }),
-      });
+      const response = await api.post('/github/analyze', { username: cleanUsername });
 
-      const data = await response.json();
-
-      if (data.success) {
-        onAnalyzeSuccess(data.data);
+      if (response.data?.success) {
+        onAnalyzeSuccess(response.data.data);
       } else {
-        setError(data.message || 'Failed to analyze GitHub profile');
+        setError(response.data?.message || 'Failed to analyze GitHub profile');
       }
     } catch (err: any) {
-      setError(err.message || 'An error occurred while connecting to the server');
+      setError(err.response?.data?.message || err.message || 'An error occurred while connecting to the server');
     } finally {
       setLoading(false);
     }

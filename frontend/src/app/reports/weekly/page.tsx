@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { TrendingUp, FileText, Github, Award, ArrowRight } from 'lucide-react';
+import { TrendingUp, FileText, Code, Award, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function WeeklyReportPage() {
@@ -56,7 +56,7 @@ export default function WeeklyReportPage() {
 
         <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.1 }} className="bg-card p-6 rounded-xl border flex items-center gap-4">
           <div className="p-3 bg-primary/10 rounded-lg text-primary">
-            <Github className="w-8 h-8" />
+            <Code className="w-8 h-8" />
           </div>
           <div>
             <p className="text-sm text-muted-foreground">GitHub Commits</p>

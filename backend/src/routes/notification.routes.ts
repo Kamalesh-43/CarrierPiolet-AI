@@ -11,15 +11,18 @@ import {
 
 const router = Router();
 
-// Internal or Admin endpoint to dispatch notifications (could use specific auth middleware here)
-router.post('/send', sendNotification);
-
 router.use(authenticate);
 
 router.get('/', getNotifications);
 router.get('/unread', getUnreadNotifications);
+
+router.post('/', sendNotification);
+router.post('/send', sendNotification);
+
 router.patch('/read-all', markAllAsRead);
+router.patch('/:id/read', markAsRead);
 router.patch('/read/:id', markAsRead);
+
 router.delete('/:id', deleteNotification);
 
 export default router;

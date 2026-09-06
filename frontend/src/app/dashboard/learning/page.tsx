@@ -29,13 +29,18 @@ export default function LearningCenterPage() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [coursesRes, progressRes] = await Promise.all([
-        learningService.getCourses(activeCategory === 'All' ? undefined : activeCategory, searchQuery),
-        learningService.getUserProgress()
-      ]);
-      setCourses(coursesRes.data);
-      setUserCourses(progressRes.data);
+      const coursesRes = await learningService.getCourses(activeCategory === 'All' ? undefined : activeCategory, searchQuery);
+      setCourses(coursesRes?.data || coursesRes || []);
+      
+      try {
+        const progressRes = await learningService.getUserProgress();
+        setUserCourses(progressRes?.data || progressRes || []);
+      } catch (err) {
+        console.warn('Could not load user course progress:', err);
+        setUserCourses([]);
+      }
     } catch (error) {
+      console.error('Failed to load learning resources:', error);
       toast.error('Failed to load learning resources');
     } finally {
       setLoading(false);
@@ -245,10 +250,10 @@ function CourseCard({
           <Button 
             variant="secondary" 
             size="icon" 
-            className={\`h-8 w-8 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background \${isBookmarked ? 'text-primary' : 'text-muted-foreground'}\`}
+            className={`h-8 w-8 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background ${isBookmarked ? 'text-primary' : 'text-muted-foreground'}`}
             onClick={(e) => { e.stopPropagation(); onBookmark(); }}
           >
-            <BookMarked className={\`h-4 w-4 \${isBookmarked ? 'fill-current' : ''}\`} />
+            <BookMarked className={`h-4 w-4 ${isBookmarked ? 'fill-current' : ''}`} />
           </Button>
         </div>
         <Badge className="absolute bottom-2 left-2 bg-background/80 text-foreground backdrop-blur-sm hover:bg-background/90 font-medium">
@@ -261,7 +266,7 @@ function CourseCard({
           <p className="text-xs font-medium text-muted-foreground">{course.provider}</p>
           <div className="flex items-center text-xs text-muted-foreground">
             <Clock className="h-3 w-3 mr-1" />
-            {course.durationHours ? \`\${course.durationHours}h\` : 'N/A'}
+            {course.durationHours ? `${course.durationHours}h` : 'N/A'}
           </div>
         </div>
         <CardTitle className="line-clamp-2 text-base leading-tight group-hover:text-primary transition-colors">

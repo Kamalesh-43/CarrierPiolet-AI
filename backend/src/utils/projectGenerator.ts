@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { getGeminiModelWithFallback } from './aiModel';
 import { generateProjectRecommendationsPrompt } from './projectPrompt';
 
 export interface ProjectRecommendationAI {
@@ -23,13 +23,7 @@ export const generateProjectRecommendations = async (
   missingSkills: string[],
   experienceLevel: string
 ): Promise<ProjectRecommendationsResult> => {
-  const apiKey = process.env.GEMINI_API_KEY || '';
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is missing from environment variables');
-  }
-
-  const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+  const model = getGeminiModelWithFallback();
   const prompt = generateProjectRecommendationsPrompt(targetRole, currentSkills, missingSkills, experienceLevel);
 
   let retries = 3;

@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { getGeminiModelWithFallback } from './aiModel';
 
 export interface ResumeBuilderContent {
   personalInfo: {
@@ -116,11 +116,7 @@ export const generateResumeContent = async (
   resumeAnalysis: any,
   githubAnalysis: any
 ): Promise<ResumeBuilderContent> => {
-  const apiKey = process.env.GEMINI_API_KEY || '';
-  if (!apiKey) throw new Error('GEMINI_API_KEY is missing');
-
-  const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+  const model = getGeminiModelWithFallback();
   const prompt = generateResumePrompt(userData, resumeAnalysis, githubAnalysis);
 
   let retries = 3;

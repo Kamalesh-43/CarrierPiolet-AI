@@ -1,29 +1,32 @@
-import { PrismaClient } from '@prisma/client';
-import { generatePortfolioContent } from './src/utils/portfolioGenerator';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import * as dotenv from 'dotenv';
 dotenv.config();
 
-const prisma = new PrismaClient();
+const modelsToTest = [
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-flash-latest',
+  'gemini-flash-lite-latest',
+  'gemini-3.6-flash',
+  'gemini-3.7-flash',
+  'gemini-3.5-flash'
+];
 
-async function run() {
-  const user = await prisma.user.findFirst();
-  if (!user) {
-    console.log('no user');
-    return;
-  }
+async function testGenerate() {
+  const apiKey = process.env.GEMINI_API_KEY || '';
+  const genAI = new GoogleGenerativeAI(apiKey);
   
-  const resume = await prisma.resumeAnalysis.findFirst({ where: { userId: user.id }, orderBy: { createdAt: 'desc' } });
-  const github = await prisma.githubAnalysis.findFirst({ where: { userId: user.id }, orderBy: { createdAt: 'desc' } });
-  const projects = await prisma.projectRecommendation.findMany({ where: { userId: user.id }, take: 3 });
-
-  try {
-    const content = await generatePortfolioContent(user, resume, github, projects);
-    console.log(content);
-  } catch (err: any) {
-    console.error('ERROR OCCURRED:');
-    console.error(err);
-    if (err.stack) console.error(err.stack);
+  for (const modelName of modelsToTest) {
+    try {
+      console.log(`Testing model: ${modelName}...`);
+      const model = genAI.getGenerativeModel({ model: modelName });
+      const res = await model.generateContent('Say hello in JSON: {"msg": "hi"}');
+      console.log(`SUCCESS [${modelName}]:`, res.response.text());
+      return modelName;
+    } catch (err: any) {
+      console.log(`FAILED [${modelName}]: ${err.status || err.message}`);
+    }
   }
 }
 
-run();
+testGenerate();

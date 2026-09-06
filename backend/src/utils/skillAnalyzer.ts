@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { getGeminiModelWithFallback } from './aiModel';
 import { generateSkillGapPrompt } from './geminiPrompt';
 
 
@@ -16,13 +16,7 @@ export const analyzeSkillGap = async (
   resumeSkills: string[],
   githubSkills: string[]
 ): Promise<SkillGapAnalysisResult> => {
-  const apiKey = process.env.GEMINI_API_KEY || '';
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is missing from environment variables');
-  }
-
-  const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+  const model = getGeminiModelWithFallback();
   const prompt = generateSkillGapPrompt(targetRole, resumeSkills, githubSkills);
 
   try {

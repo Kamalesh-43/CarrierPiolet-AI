@@ -115,7 +115,7 @@ export class JobService {
             location: job.location,
             workMode: job.workMode,
             salary: job.salary,
-            matchPercentage: aiAnalysis.matchPercentage,
+            matchPercentage: aiAnalysis.matchPercentage ?? aiAnalysis.matchScore ?? 0,
             requiredSkills: job.requiredSkills,
             missingSkills: aiAnalysis.missingSkills,
             applicationUrl: job.applicationUrl,

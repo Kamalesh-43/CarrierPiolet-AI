@@ -1,0 +1,29 @@
+# Environment variables
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+!.env.example
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+
+# Backend Build
+dist/
+build/
+
+# Uploads & Scratch
+uploads/
+logs/
+scratch/
+*.log
+
+# System files
+.DS_Store
+Thumbs.db

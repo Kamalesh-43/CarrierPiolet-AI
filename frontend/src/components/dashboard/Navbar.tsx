@@ -2,6 +2,7 @@
 
 import { Bell, Menu, Moon, Sun } from 'lucide-react';
 import { useTheme } from 'next-themes';
+import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,6 +19,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 export function Navbar() {
   const { setTheme, theme } = useTheme();
   const { user, logout } = useAuthStore();
+  const router = useRouter();
 
   const initials = user?.name 
     ? user.name.split(' ').map((n) => n[0]).join('').toUpperCase() 
@@ -60,7 +62,13 @@ export function Navbar() {
         </Button>
 
         <DropdownMenu>
-          <DropdownMenuTrigger className="relative h-8 w-8 rounded-full outline-none hover:opacity-80 transition-opacity">
+          <DropdownMenuTrigger 
+            className="relative h-8 w-8 rounded-full outline-none hover:opacity-80 transition-opacity"
+            onMouseEnter={() => {
+              router.prefetch('/dashboard/profile');
+              router.prefetch('/dashboard/settings');
+            }}
+          >
             <Avatar className="h-8 w-8">
               <AvatarImage src="" alt={user?.name || 'User'} />
               <AvatarFallback>{initials}</AvatarFallback>
@@ -78,10 +86,10 @@ export function Navbar() {
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => window.location.href = '/dashboard/profile'}>
+            <DropdownMenuItem onClick={() => router.push('/dashboard/profile')}>
               Profile
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => window.location.href = '/dashboard/settings'}>
+            <DropdownMenuItem onClick={() => router.push('/dashboard/settings')}>
               Settings
             </DropdownMenuItem>
             <DropdownMenuSeparator />

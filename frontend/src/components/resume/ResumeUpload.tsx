@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react';
 import { UploadCloud, File, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
+import api from '@/lib/axios';
 
 export default function ResumeUpload({ onUploadSuccess }: { onUploadSuccess: (data: any) => void }) {
   const [isDragging, setIsDragging] = useState(false);
@@ -58,24 +59,20 @@ export default function ResumeUpload({ onUploadSuccess }: { onUploadSuccess: (da
     formData.append('file', file);
 
     try {
-      const response = await fetch('http://localhost:5000/api/resume/upload', {
-        method: 'POST',
+      const response = await api.post('/resume/upload', formData, {
         headers: {
-          'Authorization': `Bearer ${token}`
+          'Content-Type': 'multipart/form-data',
         },
-        body: formData,
       });
 
-      const data = await response.json();
-
-      if (data.success) {
-        onUploadSuccess(data.data);
+      if (response.data?.success) {
+        onUploadSuccess(response.data.data);
         setFile(null);
       } else {
-        setError(data.message || 'Upload failed');
+        setError(response.data?.message || 'Upload failed');
       }
     } catch (err: any) {
-      setError(err.message || 'An error occurred during upload');
+      setError(err.response?.data?.message || err.message || 'An error occurred during upload');
     } finally {
       setUploading(false);
     }

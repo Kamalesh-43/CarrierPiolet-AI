@@ -6,7 +6,7 @@ export const settingsService = {
     return response.data;
   },
 
-  updateProfile: async (data: { name?: string; email?: string }) => {
+  updateProfile: async (data: { name?: string; email?: string; profileImage?: string; targetRole?: string }) => {
     const response = await axiosInstance.put('/settings/profile', data);
     return response.data;
   },
@@ -18,6 +18,11 @@ export const settingsService = {
 
   updatePreferences: async (data: any) => {
     const response = await axiosInstance.put('/settings/preferences', data);
+    return response.data;
+  },
+
+  exportUserData: async () => {
+    const response = await axiosInstance.get('/settings/export');
     return response.data;
   },
 

@@ -1,21 +1,22 @@
 import axios from 'axios';
 
-// Get base URL from env or use default localhost
-const baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+// Base URL strictly read from NEXT_PUBLIC_API_URL with default fallback
+export const getApiBaseUrl = () => {
+  const envUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (envUrl) return envUrl;
+  return 'http://localhost:5000/api';
+};
 
 const axiosInstance = axios.create({
-  baseURL,
+  baseURL: getApiBaseUrl(),
   headers: {
     'Content-Type': 'application/json',
   },
   timeout: 30000,
 });
 
-// Add a request interceptor to inject auth token
 axiosInstance.interceptors.request.use(
   (config) => {
-    // We can't directly use zustand hook here since it's not a React component,
-    // so we retrieve it from localStorage directly if running in the browser.
     if (typeof window !== 'undefined') {
       try {
         const authStorage = localStorage.getItem('auth-storage');
@@ -31,20 +32,34 @@ axiosInstance.interceptors.request.use(
     }
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
-// Add a response interceptor for global error handling
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Handle unauthorized (401) globally
-    if (error.response?.status === 401 && typeof window !== 'undefined') {
-      // Clear storage and redirect to login
-      localStorage.removeItem('auth-storage');
-      window.location.href = '/login';
+    if (typeof window !== 'undefined' && error.response) {
+      const status = error.response.status;
+
+      switch (status) {
+        case 401:
+          // Unauthorized: Clear token and redirect to login
+          localStorage.removeItem('auth-storage');
+          if (!window.location.pathname.startsWith('/login')) {
+            window.location.href = '/login';
+          }
+          break;
+        case 403:
+          console.warn('Access Forbidden:', error.response.data?.message || 'Forbidden');
+          break;
+        case 429:
+          console.warn('Rate Limit Exceeded. Please slow down requests.');
+          break;
+        case 500:
+        case 503:
+          console.error('Server Error:', error.response.data?.message || 'Internal Server Error');
+          break;
+      }
     }
     return Promise.reject(error);
   }

@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { getGeminiModelWithFallback } from './aiModel';
 
 export interface PortfolioContent {
   hero: {
@@ -96,11 +96,7 @@ export const generatePortfolioContent = async (
   githubAnalysis: any,
   projects: any[]
 ): Promise<PortfolioContent> => {
-  const apiKey = process.env.GEMINI_API_KEY || '';
-  if (!apiKey) throw new Error('GEMINI_API_KEY is missing');
-
-  const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+  const model = getGeminiModelWithFallback();
   const prompt = generatePortfolioPrompt(userData, resumeAnalysis, githubAnalysis, projects);
 
   let retries = 3;

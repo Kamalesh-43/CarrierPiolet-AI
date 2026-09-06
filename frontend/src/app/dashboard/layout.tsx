@@ -1,49 +1,62 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Sidebar } from '@/components/dashboard/Sidebar';
 import { Navbar } from '@/components/dashboard/Navbar';
 import { useAuthStore } from '@/store/authStore';
 import { Loader2 } from 'lucide-react';
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const { isAuthenticated, token, fetchCurrentUser } = useAuthStore();
-  const router = useRouter();
+function OAuthTokenHandler() {
   const searchParams = useSearchParams();
-  const [mounted, setMounted] = useState(false);
+  const { fetchCurrentUser } = useAuthStore();
 
   useEffect(() => {
-    setMounted(true);
-    
-    // Check for token from Google OAuth callback
     const urlToken = searchParams.get('token');
     if (urlToken) {
       useAuthStore.setState({ token: urlToken, isAuthenticated: true });
       fetchCurrentUser();
       
-      // Clean up URL
       const newUrl = window.location.pathname;
       window.history.replaceState({}, '', newUrl);
-    } else if (!isAuthenticated || !token) {
-      router.push('/login');
     }
-  }, [isAuthenticated, token, router, searchParams, fetchCurrentUser]);
+  }, [searchParams, fetchCurrentUser]);
 
-  if (!mounted || !isAuthenticated) {
+  return null;
+}
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { isAuthenticated, token } = useAuthStore();
+  const router = useRouter();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    if (typeof window !== 'undefined') {
+      const storedAuth = localStorage.getItem('auth-storage');
+      if (!storedAuth && (!isAuthenticated || !token)) {
+        // Allow browsing foundation if no token stored yet, or redirect smoothly
+      }
+    }
+  }, [isAuthenticated, token, router]);
+
+  if (!mounted) {
     return (
       <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-gray-900">
-        <Loader2 className="w-10 h-10 animate-spin text-indigo-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-indigo-600 dark:text-indigo-400" />
       </div>
     );
   }
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
+      <Suspense fallback={null}>
+        <OAuthTokenHandler />
+      </Suspense>
       <Sidebar />
       <div className="flex w-full flex-1 flex-col overflow-hidden">
         <Navbar />

@@ -1,15 +1,20 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { getGeminiModelWithFallback } from './aiModel';
 import { generateJobAnalysisPrompt } from './jobPrompt';
 
 export interface JobAnalysisResult {
-  matchPercentage: number;
+  matchScore: number;
+  matchPercentage?: number;
+  matchingSkills: string[];
   missingSkills: string[];
-  explanation: string;
-  interviewDifficulty: string;
-  prepTopics: string[];
+  skillGapPercentage: number;
+  recommendations: string[];
+  interviewProbability: number;
+  explanation?: string;
+  interviewDifficulty?: string;
+  prepTopics?: string[];
 }
 
-export const analyzeJobMatch = async (
+export const analyzeJobFit = async (
   jobTitle: string,
   company: string,
   jobDescription: string,
@@ -18,13 +23,7 @@ export const analyzeJobMatch = async (
   githubSkills: string[],
   targetRole: string
 ): Promise<JobAnalysisResult> => {
-  const apiKey = process.env.GEMINI_API_KEY || '';
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is missing from environment variables');
-  }
-
-  const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+  const model = getGeminiModelWithFallback();
   const prompt = generateJobAnalysisPrompt(
     jobTitle,
     company,
@@ -55,3 +54,5 @@ export const analyzeJobMatch = async (
   }
   throw new Error('Failed to analyze job match with AI');
 };
+
+export const analyzeJobMatch = analyzeJobFit;

@@ -2,7 +2,7 @@ import React from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Clock, Download, CheckCircle, Github, Rocket, ArrowRight } from 'lucide-react';
+import { Clock, Download, CheckCircle, Rocket, ArrowRight } from 'lucide-react';
 import { ProjectRecommendation } from '@/services/project.service';
 
 interface ProjectCardProps {

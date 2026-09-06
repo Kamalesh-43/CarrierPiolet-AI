@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { getGeminiModelWithFallback } from './aiModel';
 import { generateReadinessPrompt } from './readinessPrompt';
 import { ReadinessMetrics } from './readinessCalculator';
 
@@ -19,13 +19,7 @@ export const analyzeJobReadiness = async (
   readinessLevel: string,
   targetRole?: string
 ): Promise<ReadinessAnalysisResult> => {
-  const apiKey = process.env.GEMINI_API_KEY || '';
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is missing from environment variables');
-  }
-
-  const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+  const model = getGeminiModelWithFallback();
 
   const prompt = generateReadinessPrompt(metrics, overallScore, readinessLevel, targetRole);
 

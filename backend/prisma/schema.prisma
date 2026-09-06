@@ -620,15 +620,52 @@ model UserSettings {
   id                 String   @id @default(uuid())
   userId             String   @unique
   user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Basic
   language           String   @default("en")
   timezone           String   @default("UTC")
-  careerRole         String?
   theme              String   @default("system") // light, dark, system
+
+  // Profile extras
+  bio                String?
+  phone              String?
+  location           String?
+
+  // Career preferences
+  careerRole         String?
+  experienceLevel    String   @default("ENTRY") // ENTRY, MID, SENIOR, LEAD
+  workMode           String   @default("HYBRID") // REMOTE, HYBRID, ONSITE
+  salaryRange        String   @default("0-50k") // 0-50k, 50k-100k, 100k-150k, 150k+
+  preferredLocations String[] @default([])
+  targetCompanies    String[] @default([])
+
+  // Learning preferences
+  dailyStudyGoal     Int      @default(2) // hours per day
+  preferredFormat    String   @default("VIDEO") // VIDEO, ARTICLES, BOOKS, INTERACTIVE
+  difficultyPreference String @default("BEGINNER") // BEGINNER, INTERMEDIATE, ADVANCED
+  techStackInterests String[] @default([])
+  studyReminderTime  String   @default("09:00") // HH:MM format
+
+  // Appearance
+  fontSize           String   @default("medium") // small, medium, large
+  compactMode        Boolean  @default(false)
+  accentColor        String   @default("indigo") // indigo, blue, emerald, rose, violet
+
+  // Privacy
+  profileVisibility  String   @default("public") // public, private, recruiters_only
+  portfolioVisibility String  @default("public") // public, private, link_only
+  showActivity       Boolean  @default(true)
+  showGithubStats    Boolean  @default(true)
+
+  // Notifications
   emailNotifications Boolean  @default(true)
   pushNotifications  Boolean  @default(true)
+  jobAlerts          Boolean  @default(true)
+  internshipAlerts   Boolean  @default(true)
+  mentorMessages     Boolean  @default(true)
+  weeklyReports      Boolean  @default(true)
   marketingEmails    Boolean  @default(false)
-  profileVisibility  String   @default("public") // public, private, recruiters_only
-  showActivity       Boolean  @default(true)
+
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 }

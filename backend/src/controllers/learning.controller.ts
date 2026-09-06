@@ -24,7 +24,10 @@ export const getCourses = async (req: Request, res: Response) => {
 
 export const getUserCourses = async (req: AuthRequest, res: Response) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json(createResponse(false, 'Unauthorized'));
+    }
     const progress = await learningService.getUserProgress(userId);
     return res.status(200).json(createResponse(true, 'User progress retrieved successfully', progress));
   } catch (error: any) {
@@ -34,7 +37,10 @@ export const getUserCourses = async (req: AuthRequest, res: Response) => {
 
 export const updateCourseProgress = async (req: AuthRequest, res: Response) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json(createResponse(false, 'Unauthorized'));
+    }
     const { courseId, status, progressPercent } = req.body;
     
     const updated = await learningService.updateProgress(userId, courseId, status, progressPercent);
@@ -46,7 +52,10 @@ export const updateCourseProgress = async (req: AuthRequest, res: Response) => {
 
 export const toggleCourseBookmark = async (req: AuthRequest, res: Response) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json(createResponse(false, 'Unauthorized'));
+    }
     const { courseId } = req.body;
     
     const toggled = await learningService.toggleBookmark(userId, courseId);
