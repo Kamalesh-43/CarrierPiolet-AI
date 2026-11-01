@@ -16,7 +16,7 @@ export class RoadmapService {
     const apiKey = process.env.GEMINI_API_KEY || '';
     let isMockMode = false;
     let genAI;
-    if (!apiKey || apiKey === 'INSERT_YOUR_GEMINI_API_KEY_HERE' || !apiKey.startsWith('AIza')) {
+    if (!apiKey || apiKey === 'INSERT_YOUR_GEMINI_API_KEY_HERE') {
       console.warn('WARNING: Missing or invalid GEMINI_API_KEY. Using MOCK data for roadmap generation.');
       isMockMode = true;
     } else {
