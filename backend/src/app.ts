@@ -42,17 +42,32 @@ app.use(helmet({
 app.use(compression());
 
 // CORS Configuration
-const allowedOrigins = [
+const rawOrigins = [
   config.corsOrigin,
   config.frontendUrl,
-  'http://localhost:3000'
+  'https://airoad.pages.dev',
+  'http://localhost:3000',
+  'http://localhost:5173',
 ].filter(Boolean);
+
+const allowedOrigins = rawOrigins
+  .flatMap((o) => (typeof o === 'string' ? o.split(',') : []))
+  .map((o) => o.trim().replace(/\/$/, ''))
+  .filter(Boolean);
 
 app.use(cors({
   origin: (origin, callback) => {
     // Allow requests with no origin (mobile apps, curl, postman)
     if (!origin) return callback(null, true);
-    if (allowedOrigins.includes(origin) || config.env === 'development') {
+
+    const normalizedOrigin = origin.replace(/\/$/, '');
+
+    // Allow if explicitly configured, matches *.pages.dev, or in development
+    if (
+      allowedOrigins.includes(normalizedOrigin) ||
+      normalizedOrigin.endsWith('.pages.dev') ||
+      config.env === 'development'
+    ) {
       return callback(null, true);
     }
     return callback(new Error(`CORS policy restricts access from origin: ${origin}`));
