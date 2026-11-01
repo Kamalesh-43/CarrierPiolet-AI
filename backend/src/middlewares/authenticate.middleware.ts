@@ -6,7 +6,7 @@ export interface AuthRequest extends Request {
   user?: any;
 }
 
-export const authenticate = (req: Request, res: Response, next: NextFunction): void => {
+export const authenticate = (req: AuthRequest, res: Response, next: NextFunction): void => {
   try {
     const authHeader = req.headers.authorization;
     let token = '';

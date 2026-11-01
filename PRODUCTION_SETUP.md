@@ -119,8 +119,8 @@ Verification URL: `GET /api/health`
 ## Deployment Steps (Cloudflare & Render)
 
 ### Render Deployment (Backend Service)
-1. Create a **Web Service** on Render pointing to the `/backend` directory.
-2. Build Command: `npm install && npx prisma generate && npm run build`
+1. Create a **Web Service** on Render pointing to the `backend` directory.
+2. Build Command: `npm install --include=dev && npx prisma generate && npm run build`
 3. Start Command: `npm start`
 4. Set Environment Variables in Render Dashboard (`DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`, `CORS_ORIGIN`, `FRONTEND_URL`, `NODE_ENV=production`).
 
@@ -129,7 +129,7 @@ Because this repository is structured as a monorepo (`/frontend` and `/backend`)
 
 1. Connect repository to **Cloudflare Pages**.
 2. **Root Directory**: `frontend` *(Important: Cloudflare must build inside the `frontend` subfolder)*
-3. **Framework Preset**: `Next.js`
+3. **Framework Preset**: `None` or `Next.js (Static HTML Export)`
 4. **Build Command**: `npm run build`
-5. **Build Output Directory**: `.next` (or default for Next.js preset)
-6. **Environment Variables**: Add `NEXT_PUBLIC_API_URL=https://your-render-app.onrender.com/api` under Project Settings -> Environment variables.
+5. **Build Output Directory**: `out` *(Next.js with `output: 'export'` generates static files into `out`, not `dist` or `.next`)*
+6. **Environment Variables**: Add `NEXT_PUBLIC_API_URL=https://your-render-app.onrender.com/api` under Settings -> Environment variables.
