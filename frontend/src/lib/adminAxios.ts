@@ -1,9 +1,8 @@
 import axios from 'axios';
-
-const baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+import { getApiBaseUrl } from './axios';
 
 const adminAxiosInstance = axios.create({
-  baseURL,
+  baseURL: getApiBaseUrl(),
   headers: {
     'Content-Type': 'application/json',
   },

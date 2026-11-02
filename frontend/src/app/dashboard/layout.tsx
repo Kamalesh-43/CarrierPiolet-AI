@@ -33,6 +33,7 @@ export default function DashboardLayout({
   const { isAuthenticated, token } = useAuthStore();
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -57,9 +58,9 @@ export default function DashboardLayout({
       <Suspense fallback={null}>
         <OAuthTokenHandler />
       </Suspense>
-      <Sidebar />
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex w-full flex-1 flex-col overflow-hidden">
-        <Navbar />
+        <Navbar onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
         <main className="flex-1 overflow-y-auto p-6 bg-muted/20">
           {children}
         </main>

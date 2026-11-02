@@ -1,10 +1,23 @@
 import axios from 'axios';
 
-// Base URL strictly read from NEXT_PUBLIC_API_URL with default fallback
+// Base URL strictly read from NEXT_PUBLIC_API_URL with automatic protocol and /api path normalization
 export const getApiBaseUrl = () => {
-  const envUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (envUrl) return envUrl;
-  return 'http://localhost:5000/api';
+  let envUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (!envUrl) return 'http://localhost:5000/api';
+
+  if (!envUrl.startsWith('http://') && !envUrl.startsWith('https://')) {
+    envUrl = `https://${envUrl}`;
+  }
+
+  // Remove trailing slashes
+  envUrl = envUrl.replace(/\/+$/, '');
+
+  // Ensure the base URL terminates with /api
+  if (!envUrl.endsWith('/api')) {
+    envUrl = `${envUrl}/api`;
+  }
+
+  return envUrl;
 };
 
 const axiosInstance = axios.create({
